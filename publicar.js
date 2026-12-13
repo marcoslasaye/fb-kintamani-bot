@@ -377,11 +377,11 @@ async function isolateTargetGroup(dialog, targetGroupName) {
 
     if (isChecked && !matchesTarget) {
       await cb.scrollIntoViewIfNeeded().catch(() => {});
-      await cb.click();
+      await cb.click({ timeout: 3000 }).catch(() => {});
       await sleep(randomInt(200, 400));
     } else if (!isChecked && matchesTarget) {
       await cb.scrollIntoViewIfNeeded().catch(() => {});
-      await cb.click();
+      await cb.click({ timeout: 3000 }).catch(() => {});
       await sleep(randomInt(200, 400));
     }
   }
@@ -522,8 +522,10 @@ async function publishBuySellPost(page, sellTrigger, grupo, anuncio, config, rot
 
   const publishBtn = await findFirstVisible([
     dialog.locator('div[role="button"][aria-label="Publicar"]'),
+    dialog.locator('div[role="button"]:has-text("Publicar")'),
     dialog.locator('span:text-is("Publicar")'),
     dialog.locator('div[role="button"][aria-label="Post"]'),
+    dialog.locator('div[role="button"]:has-text("Post")'),
     dialog.locator('span:text-is("Post")')
   ], 5000);
   if (!publishBtn) {
