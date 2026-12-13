@@ -358,11 +358,11 @@ async function fillLocationAutocomplete(page, dialog, locationText) {
 
 async function isolateTargetGroup(dialog, targetGroupName) {
   const targetNorm = targetGroupName.trim().toLowerCase();
-  const checkboxes = dialog.locator('[role="checkbox"], input[type="checkbox"]');
-  const count = await checkboxes.count();
+  const checkedBoxes = dialog.locator('input[type="checkbox"]:checked, [role="checkbox"][aria-checked="true"]');
+  const count = await checkedBoxes.count();
 
   for (let i = 0; i < count; i++) {
-    const cb = checkboxes.nth(i);
+    const cb = checkedBoxes.nth(i);
     const isVisible = await cb.isVisible().catch(() => false);
     if (!isVisible) continue;
 
@@ -372,14 +372,7 @@ async function isolateTargetGroup(dialog, targetGroupName) {
     }).catch(() => '');
 
     const matchesTarget = rowText.toLowerCase().includes(targetNorm);
-    const ariaChecked = await cb.getAttribute('aria-checked').catch(() => null);
-    const isChecked = ariaChecked !== null ? ariaChecked === 'true' : await cb.isChecked().catch(() => false);
-
-    if (isChecked && !matchesTarget) {
-      await cb.scrollIntoViewIfNeeded().catch(() => {});
-      await cb.click({ timeout: 3000 }).catch(() => {});
-      await sleep(randomInt(200, 400));
-    } else if (!isChecked && matchesTarget) {
+    if (!matchesTarget) {
       await cb.scrollIntoViewIfNeeded().catch(() => {});
       await cb.click({ timeout: 3000 }).catch(() => {});
       await sleep(randomInt(200, 400));
@@ -503,22 +496,28 @@ async function publishBuySellPost(page, sellTrigger, grupo, anuncio, config, rot
   }
 
   const nextBtn = await findFirstVisible([
+    dialog.locator('div[role="button"][aria-label="Siguiente"]'),
     dialog.locator('div[role="button"]:has-text("Siguiente")'),
     dialog.locator('span:text-is("Siguiente")'),
+    dialog.locator('div[role="button"][aria-label="Next"]'),
     dialog.locator('div[role="button"]:has-text("Next")'),
     dialog.locator('span:text-is("Next")')
   ], 5000);
   if (!nextBtn) {
     throw new Error('No se encontró el botón "Siguiente" en el formulario de propiedad.');
   }
+  console.log('-> Haciendo clic en Siguiente...');
   await nextBtn.scrollIntoViewIfNeeded().catch(() => {});
-  if (IS_DRY_RUN) {
-    await page.screenshot({ path: 'debug-buysell.png' });
-  }
   await nextBtn.click();
   await sleep(randomInt(2000, 3000));
 
+  console.log('-> Aislando grupo en Compartir en más lugares...');
   await isolateTargetGroup(dialog, grupo.nombre);
+  if (IS_DRY_RUN) {
+    await page.screenshot({ path: 'debug-buysell.png' });
+  }
+
+  console.log('-> Buscando botón Publicar...');
 
   const publishBtn = await findFirstVisible([
     dialog.locator('div[role="button"][aria-label="Publicar"]'),
