@@ -1,0 +1,12 @@
+{
+  "photosDir": "./photos-ads",
+  "propertyListing": {
+    "tipoOferta": "Alquiler",
+    "tipoPropiedad": "Casa",
+    "habitaciones": "1",
+    "banos": "1",
+    "precioMes": "1",
+    "ubicacion": "Kintamani, Bali, Indonesia",
+    "metrosCuadrados": "1800"
+  }
+}
