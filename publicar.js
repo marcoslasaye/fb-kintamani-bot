@@ -27,6 +27,8 @@ const DEFAULT_CONFIG = {
 };
 
 const IS_DRY_RUN = process.argv.includes('--dry-run');
+const GRUPO_ARG = process.argv.find((a) => a.startsWith('--grupo='));
+const GRUPO_FILTRO = GRUPO_ARG ? GRUPO_ARG.slice('--grupo='.length).toLowerCase() : null;
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -324,7 +326,10 @@ async function fillLocationAutocomplete(page, dialog, locationText) {
     dialog.locator('input[aria-label*="Ubicación" i]'),
     dialog.locator('input[aria-label*="Location" i]'),
     dialog.locator('input[placeholder*="Ubicación" i]'),
-    dialog.locator('input[placeholder*="Location" i]')
+    dialog.locator('input[placeholder*="Location" i]'),
+    dialog.locator('label:has-text("Ubicación") input'),
+    dialog.locator('label:has-text("Location") input'),
+    dialog.locator('input[role="combobox"]')
   ];
   const locInput = await findFirstVisible(locCandidates, 3000);
   if (!locInput) {
@@ -334,10 +339,14 @@ async function fillLocationAutocomplete(page, dialog, locationText) {
 
   await locInput.scrollIntoViewIfNeeded().catch(() => {});
   await locInput.click();
-  await locInput.fill(locationText);
+  await locInput.fill('kinta');
   await sleep(1500);
 
   const firstOption = await findFirstVisible([
+    page.locator('[role="option"]:has-text("Kintamani, Bali, Indonesia")'),
+    page.locator('li[role="option"]:has-text("Kintamani, Bali, Indonesia")'),
+    page.getByText('Kintamani, Bali, Indonesia'),
+    page.locator('[role="option"]:has-text("Kintamani, Bali")'),
     page.locator('ul[role="listbox"] li[role="option"]'),
     page.locator('div[role="option"]')
   ], 3000);
@@ -476,14 +485,21 @@ async function publishBuySellPost(page, sellTrigger, grupo, anuncio, config, rot
   await fillInputByLabel(dialog, ['Metros cuadrados', 'Square feet', 'Square meters'], listing.metrosCuadrados);
 
   const descBox = await findFirstVisible([
+    dialog.getByLabel(/Descripci[oó]n|Description/i),
     dialog.locator('textarea[aria-label*="Descripción" i]'),
     dialog.locator('textarea[aria-label*="Description" i]'),
+    dialog.locator('label:has-text("Descripción") textarea'),
+    dialog.locator('label:has-text("Description") textarea'),
+    dialog.locator('textarea').last(),
     dialog.locator('div[role="textbox"][contenteditable="true"]')
   ], 3000);
   if (descBox) {
     await descBox.scrollIntoViewIfNeeded().catch(() => {});
-    await typeParagraphs(page, descBox, anuncio.texto);
+    await descBox.click();
+    await descBox.fill(anuncio.texto);
     await sleep(randomInt(1000, 2000));
+  } else {
+    console.warn('No se encontró el campo de Descripción.');
   }
 
   const nextBtn = await findFirstVisible([
@@ -496,6 +512,9 @@ async function publishBuySellPost(page, sellTrigger, grupo, anuncio, config, rot
     throw new Error('No se encontró el botón "Siguiente" en el formulario de propiedad.');
   }
   await nextBtn.scrollIntoViewIfNeeded().catch(() => {});
+  if (IS_DRY_RUN) {
+    await page.screenshot({ path: 'debug-buysell.png' });
+  }
   await nextBtn.click();
   await sleep(randomInt(2000, 3000));
 
@@ -544,7 +563,9 @@ async function main() {
   const config = loadConfig();
   let buySellRotationIndex = 0;
 
-  const seleccionados = selectGrupos(grupos);
+  const seleccionados = GRUPO_FILTRO
+    ? grupos.filter((g) => g.activo && g.url && g.nombre.toLowerCase().includes(GRUPO_FILTRO))
+    : selectGrupos(grupos);
   if (seleccionados.length === 0) {
     console.log('No hay grupos disponibles para publicar hoy (revisa activo, URLs o la regla de 5 días).');
     return;
