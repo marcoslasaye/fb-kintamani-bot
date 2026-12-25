@@ -2,6 +2,15 @@
 
 Automatización de publicaciones de texto en grupos de Facebook usando Playwright en Windows 11 para terreno leasehold de 18 años en Kintamani, Bali.
 
+> **Advertencia de riesgo (2026-12-13):** No ejecutes este bot contra una cuenta personal de Facebook.
+>
+> - **¿Por qué no usa la API oficial de Facebook?** Meta eliminó la **Groups API** en Graph API v19.0 (anunciada el 23/01/2024 y removida el 22/04/2024), quitando los permisos `publish_to_groups` y `groups_access_member_info`. La Graph API oficial hoy solo permite publicar en **Páginas**, no en **Grupos** ni en perfiles personales.
+> - **Riesgo de bloqueo / ToS:** Automatizar el DOM con Playwright viola los Términos de Servicio de Meta y dispara sus controles antibot. Una tanda real de 6 grupos (incluidos formularios de Compraventa) el 13/12/2026 disparó un checkpoint/apelación en la cuenta.
+> - **Alternativas seguras:**
+>   1. **Graph API oficial** para publicar en una **Página de Facebook**.
+>   2. **Asistente semi-manual** para Grupos (rotar texto/fotos y copiar al portapapeles localmente, sin tocar Facebook ni usar Playwright; el usuario pega y publica).
+> - Si vas a pausar o archivar el proyecto, elimina `./fb-session` para no dejar cookies de sesión guardadas.
+
 ## Requisitos previos
 
 - **Node.js** (v18 o superior recomendado) instalado en Windows 11.
